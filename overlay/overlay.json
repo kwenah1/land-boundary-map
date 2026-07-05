@@ -1,0 +1,10 @@
+{
+  "name": "Realtor survey map (Full Avenza)",
+  "image": "overlay/survey-map.jpg",
+  "sourceCrs": "NAD83(2011) / Texas Central State Plane (ftUS)",
+  "topLeft": { "lat": 31.265514432388798, "lng": -95.53730130039568 },
+  "topRight": { "lat": 31.262921096323723, "lng": -95.46782355487068 },
+  "bottomLeft": { "lat": 31.223315073558656, "lng": -95.53941973029465 },
+  "bottomRight": { "lat": 31.220722857182878, "lng": -95.46997259571084 },
+  "center": { "lat": 31.24312307878819, "lng": -95.50362905974983 }
+}

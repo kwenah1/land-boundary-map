@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Land Boundary Map</title>
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="map"></div>
+
+<!-- Top status bar -->
+<div id="statusBar" class="status-bar">
+  <div class="status-item">
+    <span class="status-label">GPS</span>
+    <span id="gpsStatus" class="status-value">off</span>
+  </div>
+  <div class="status-item">
+    <span class="status-label">To boundary</span>
+    <span id="distBoundary" class="status-value">—</span>
+  </div>
+  <div class="status-item">
+    <span class="status-label">Position</span>
+    <span id="inOut" class="status-value">—</span>
+  </div>
+</div>
+
+<!-- Floating buttons -->
+<div class="fab-column">
+  <button id="btnLayers" class="fab" title="Toggle map layer">🗺️</button>
+  <button id="btnTrack" class="fab" title="Track my position">📍</button>
+  <button id="btnPanel" class="fab fab-primary" title="Open panel">☰</button>
+</div>
+
+<!-- Bottom panel -->
+<div id="panel" class="panel hidden">
+  <div class="panel-handle" id="panelHandle"><div class="handle-bar"></div></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="boundary">Boundary</button>
+    <button class="tab" data-tab="survey">Survey</button>
+    <button class="tab" data-tab="walk">Walk</button>
+    <button class="tab" data-tab="offline">Offline</button>
+  </div>
+
+  <div class="tab-content" id="tab-boundary">
+    <p class="hint">Paste your survey corner coordinates, one per line. Decimal (<code>-25.7461, 28.1881</code>) or DMS (<code>25°44'46"S 28°11'17"E</code>) both work. List them in order around the property.</p>
+    <textarea id="coordInput" rows="6" placeholder="-25.746100, 28.188100&#10;-25.746100, 28.190300&#10;-25.748000, 28.190300&#10;-25.748000, 28.188100"></textarea>
+    <div class="btn-row">
+      <button id="btnLoad" class="btn btn-primary">Plot boundary</button>
+      <button id="btnClear" class="btn btn-danger">Clear</button>
+    </div>
+    <div id="parseError" class="error hidden"></div>
+    <div id="stats" class="stats hidden">
+      <div class="stat"><span id="statArea">—</span><label>Area</label></div>
+      <div class="stat"><span id="statPerim">—</span><label>Perimeter</label></div>
+      <div class="stat"><span id="statCorners">—</span><label>Corners</label></div>
+    </div>
+    <div id="cornerList" class="corner-list"></div>
+  </div>
+
+  <div class="tab-content hidden" id="tab-survey">
+    <p class="hint">The realtor's georeferenced survey map is overlaid on the satellite imagery. Fade it in and out to compare against the terrain, and use it to read where your parcel lines run.</p>
+    <div class="btn-row">
+      <button id="btnOverlayToggle" class="btn btn-primary">Hide survey map</button>
+      <button id="btnOverlayCenter" class="btn">Go to map area</button>
+    </div>
+    <div class="slider-row">
+      <label for="overlayOpacity">Opacity</label>
+      <input type="range" id="overlayOpacity" min="0" max="100" value="90">
+      <span id="overlayOpacityVal">90%</span>
+    </div>
+    <p class="hint" id="overlayInfo"></p>
+    <hr class="sep">
+    <p class="hint">To trace your parcel from the survey map: turn on tap mode, then tap each corner of your parcel on the map in order. Points are added to the Boundary tab.</p>
+    <div class="btn-row">
+      <button id="btnTapMode" class="btn">Start tap-to-add corners</button>
+    </div>
+  </div>
+
+  <div class="tab-content hidden" id="tab-walk">
+    <p class="hint">Turn on tracking (📍), then walk toward each beacon. Distances update live from your phone's GPS.</p>
+    <div id="gpsDetail" class="gps-detail">GPS is off.</div>
+    <div id="beaconTable"></div>
+  </div>
+
+  <div class="tab-content hidden" id="tab-offline">
+    <p class="hint">While you have internet, download the map imagery around your boundary so the app works with no signal in the field.</p>
+    <div class="btn-row">
+      <button id="btnDownload" class="btn btn-primary">Download offline maps</button>
+      <button id="btnClearTiles" class="btn">Clear tile cache</button>
+    </div>
+    <div id="dlProgress" class="dl-progress hidden">
+      <div class="progress-track"><div id="dlBar" class="progress-bar"></div></div>
+      <div id="dlText" class="dl-text"></div>
+    </div>
+    <div id="cacheInfo" class="cache-info"></div>
+  </div>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/Leaflet.ImageOverlay.Rotated.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
